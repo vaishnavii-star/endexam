@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Educational Resource Library</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+/* -------------- GLOBAL -------------- */
+body{
+    margin:0;
+    font-family:'Inter',sans-serif;
+    background-image:url('https://images.unsplash.com/photo-1503676260728-1c00da094a0b');
+    background-size:cover;
+    background-position:center;
+    background-attachment:fixed;
+    min-height:100vh;
+}
+
+/* -------------- LOGIN PAGE -------------- */
+#loginPage{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    backdrop-filter:blur(4px);
+}
+
+.loginBox{
+    background:rgba(255,255,255,0.2);
+    width:350px;
+    padding:30px;
+    border-radius:12px;
+    color:white;
+    text-align:center;
+    box-shadow:0 6px 20px rgba(0,0,0,0.4);
+    backdrop-filter:blur(10px);
+}
+
+input{
+    width:100%;
+    padding:12px;
+    margin:8px 0;
+    border-radius:8px;
+    border:0;
+    outline:0;
+    font-size:14px;
+}
+
+.btn{
+    width:100%;
+    padding:12px;
+    background:#3554f0;
+    color:white;
+    border:0;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:600;
+    margin-top:10px;
+}
+
+/* -------------- LIBRARY PAGE -------------- */
+#libraryPage{
+    display:none;
+}
+
+header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    color:white;
+    text-shadow:0 2px 10px black;
+}
+
+.wrap{max-width:1200px;margin:auto;padding:24px}
+
+.search{
+    background:white;padding:8px 12px;border-radius:10px;
+    display:flex;gap:10px;align-items:center;
+}
+
+.search input{border:0;outline:0;font-size:14px;width:300px}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:20px;
+}
+
+@media(max-width:900px){ .grid{grid-template-columns:repeat(2,1fr)} }
+@media(max-width:600px){ .grid{grid-template-columns:1fr} }
+
+.card{
+    background:white;
+    border-radius:12px;
+    padding:14px;
+    box-shadow:0 6px 20px rgba(17,24,39,0.08);
+    cursor:pointer;
+    transition:.3s;
+}
+.card:hover{ transform:translateY(-3px) }
+
+.thumb{
+    height:150px; border-radius:10px;
+    background-size:cover; background-position:center;
+    margin-bottom:10px;
+}
+
+.tag{
+    background:#e8edff;
+    color:#3554f0;
+    padding:4px 8px;
+    border-radius:8px;
+    font-size:12px;
+    font-weight:600;
+}
+
+/* --------- MODAL ---------- */
+.modal-backdrop{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.55);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    padding:20px;
+}
+
+.modal{
+    background:white;
+    max-width:900px;
+    width:100%;
+    padding:20px;
+    border-radius:12px;
+}
+
+.close{
+    float:right;
+    font-size:22px;
+    background:none;
+    border:0;
+    cursor:pointer;
+}
+</style>
+</head>
+
+<body>
+
+
+<!-- -------------------------------------------------- -->
+<!--                     LOGIN PAGE                     -->
+<!-- -------------------------------------------------- -->
+<div id="loginPage">
+    <div class="loginBox">
+        <h2>Login</h2>
+
+        <input id="email" type="email" placeholder="Enter Email">
+        <input id="pass" type="password" placeholder="Enter Password">
+
+        <button class="btn" onclick="doLogin()">Login</button>
+    </div>
+</div>
+
+
+
+<!-- -------------------------------------------------- -->
+<!--                 RESOURCE LIBRARY PAGE              -->
+<!-- -------------------------------------------------- -->
+<div id="libraryPage">
+<div class="wrap">
+
+<header>
+    <div class="brand">
+        <h1>Educational Resource Library</h1>
+        <p>Explore PDFs, videos, eBooks & notes</p>
+    </div>
+
+    <div class="search">
+        <input id="q" placeholder="Search materials...">
+        <button class="btn">Search</button>
+    </div>
+</header>
+
+<div class="grid" id="grid"></div>
+
+</div>
+
+<!-- MODAL -->
+<div id="backdrop" class="modal-backdrop">
+    <div class="modal">
+        <button class="close" onclick="closeModal()">✕</button>
+        <div id="modalContent"></div>
+    </div>
+</div>
+
+</div> <!-- end library page -->
+
+
+<script>
+/* ---------------- LOGIN LOGIC ---------------- */
+function doLogin(){
+    const email = document.getElementById("email").value.trim();
+    const pass  = document.getElementById("pass").value.trim();
+
+    if(email === "" || pass === ""){
+        alert("Please enter both email and password");
+        return;
+    }
+
+    // Show library page
+    document.getElementById("loginPage").style.display = "none";
+    document.getElementById("libraryPage").style.display = "block";
+}
+
+
+/* ---------------- LIBRARY CONTENT ---------------- */
+const resources = [
+ {id:1, title:'Algebra: Quadratic Equations', preview:'https://img.icons8.com/color/400/pdf.png', type:'PDF', file:'files/algebra.pdf'},
+ {id:2, title:'Photosynthesis Animation', preview:'https://img.icons8.com/color/400/video.png', type:'Video', file:'files/photosynthesis.mp4'},
+ {id:3, title:'English Grammar Workbook', preview:'https://img.icons8.com/color/400/pdf.png', type:'PDF', file:'files/english_grammar.pdf'},
+ {id:4, title:'Geometry – Visual Theorems', preview:'https://img.icons8.com/color/400/pdf.png', type:'PDF', file:'files/geometry.pdf'},
+ {id:5, title:'Periodic Table (Interactive PDF)', preview:'https://img.icons8.com/color/400/pdf.png', type:'PDF', file:'files/periodic_table.pdf'},
+ {id:6, title:'History Timeline', preview:'https://img.icons8.com/color/400/pdf.png', type:'PDF', file:'files/history.pdf'},
+ {id:7, title:'Computer Basics – Video Module', preview:'https://img.icons8.com/color/400/video.png', type:'Video', file:'files/computer_basics.mp4'},
+ {id:8, title:'Environmental Studies eBook', preview:'https://img.icons8.com/color/400/pdf.png', type:'PDF', file:'files/evs.pdf'},
+];
+
+const grid = document.getElementById("grid");
+
+function render(){
+    grid.innerHTML="";
+    resources.forEach(r=>{
+        grid.innerHTML += `
+        <div class="card" onclick="preview(${r.id})">
+            <div class="thumb" style="background-image:url('${r.preview}')"></div>
+            <h3>${r.title}</h3>
+            <span class="tag">${r.type}</span>
+        </div>`;
+    });
+}
+render();
+
+
+/* ---------------- MODAL FUNCTIONS ---------------- */
+function preview(id){
+    const r = resources.find(x=>x.id===id);
+    let viewer = "";
+
+    if(r.type === "PDF"){
+        viewer = `
+            <iframe src="${r.file}" style="width:100%;height:500px;border:0"></iframe>
+            <p>If PDF does not display, <a href="${r.file}" download>Click here to download</a>.</p>
+        `;
+    }
+    if(r.type === "Video"){
+        viewer = `
+            <video controls style="width:100%;border-radius:12px">
+                <source src="${r.file}" type="video/mp4">
+            </video>
+        `;
+    }
+
+    document.getElementById("modalContent").innerHTML = `
+        <h2>${r.title}</h2>
+        ${viewer}
+        <br>
+        <button class="btn" onclick="downloadFile('${r.file}')">Download</button>
+    `;
+
+    openModal();
+}
+
+function downloadFile(file){
+    const a = document.createElement("a");
+    a.href=file;
+    a.download=file.split('/').pop();
+    a.click();
+}
+
+function openModal(){
+    document.getElementById("backdrop").style.display="flex";
+}
+
+function closeModal(){
+    document.getElementById("backdrop").style.display="none";
+}
+</script>
+
+</body>
+</html>
